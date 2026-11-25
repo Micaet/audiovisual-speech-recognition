@@ -1,0 +1,43 @@
+nazwa                        audio_100
+karta                        NVIDIA GeForce RTX 3060 Laptop GPU
+slow                         100
+nagran_trening               99221
+nagran_walidacja             5000
+parametry_mln                1.198
+epok                         30
+paczka                       64
+lr                           0.001
+augmentacja                  True
+p_szum                       0.5
+snr_trening                  [-5, 20]
+ziarno                       1664
+najlepsza_epoka              30
+walidacja_top1               0.9812
+walidacja_top5               0.9988
+trening_top1_ostatnia        0.9613
+sr_czas_epoki_min            0.91
+laczny_czas_h                0.45
+max_pamiec_gb                0.4
+test_nagran                  5000
+test_strata                  0.0567
+test_top1                    0.9814
+test_top5                    0.9978
+test_WER                     0.0186
+test_czulosc_makro           0.9814
+test_precyzja_makro          0.9819
+test_F1_makro                0.9814
+sr_pewnosc_trafien           0.9907
+sr_pewnosc_pomylek           0.6182
+slowo_najwyzsza_czulosc      YESTERDAY
+slowo_najnizsza_czulosc      NUMBER
+najczestsza_pomylka          WOMEN -> WHICH (2x)
+test_top1_bialy_20dB         0.9784
+test_top1_bialy_10dB         0.9676
+test_top1_bialy_5dB          0.953
+test_top1_bialy_0dB          0.9178
+test_top1_bialy_-5dB         0.8372
+test_top1_babble_20dB        0.9806
+test_top1_babble_10dB        0.9696
+test_top1_babble_5dB         0.932
+test_top1_babble_0dB         0.7562
+test_top1_babble_-5dB        0.2354

@@ -1,0 +1,23 @@
+nazwa                        punkty_xgb_100
+slow                         100
+nagran_trening               99221
+liczba_cech                  560
+max_depth                    6
+learning_rate                0.1
+najlepsza_runda              281
+liczba_drzew                 28200
+walidacja_top1               0.3904
+czas_treningu_min            16.39
+test_nagran                  5000
+test_strata                  2.335
+test_top1                    0.3912
+test_top5                    0.7142
+test_WER                     0.6088
+test_czulosc_makro           0.3912
+test_precyzja_makro          0.3917
+test_F1_makro                0.3882
+sr_pewnosc_trafien           0.5964
+sr_pewnosc_pomylek           0.3604
+slowo_najwyzsza_czulosc      WOMEN
+slowo_najnizsza_czulosc      BETTER
+najczestsza_pomylka          WARNING -> WATER (13x)

@@ -1,0 +1,38 @@
+# Dane i dane pochodne (licencje LRW, MODALITY, OuluVS zabraniają udostępniania)
+lrw/
+lrw_npz/
+modality/
+modality_npz/
+modality_npz_stare/
+oulu/
+oulu_npz/
+szumy/
+punkty_*.npz
+podglad/
+podglad_szumu/
+*.zip
+*.mp4
+*.avi
+*.wav
+
+# Modele i duże pliki wyników
+*.pt
+*.pth
+predykcje_test.npz
+model.json
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Środowisko i edytor
+.venv/
+venv/
+.vscode/
+.idea/
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store
