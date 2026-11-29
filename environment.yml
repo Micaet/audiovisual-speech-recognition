@@ -1,0 +1,21 @@
+name: avsr
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - ffmpeg
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.0+cu124
+      - torchvision==0.21.0+cu124
+      - numpy==1.26.4
+      - scipy
+      - pandas
+      - matplotlib
+      - scikit-learn==1.5.2
+      - xgboost==2.1.4
+      - mediapipe==0.10.14
+      - av==12.3.0
+      - PySide6==6.8.3
+      - sounddevice==0.5.6
