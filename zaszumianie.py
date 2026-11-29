@@ -16,6 +16,7 @@ Użycie:
 import hashlib
 
 import numpy as np
+from scipy.signal import lfilter
 
 SR, FPS = 16000, 25
 
@@ -46,22 +47,37 @@ def region_mowy(audio, granice=None):
     return int(akt[0] * n), int((akt[-1] + 1) * n)
 
 
+def gornoprzepustowy(x, f0=80.0):
+    """Ten sam filtr 80 Hz, przez który przechodzi mowa w przetworz_*.py."""
+    w0 = 2 * np.pi * f0 / SR
+    al, c = np.sin(w0) / (2 * 0.707), np.cos(w0)
+    return lfilter(np.array([(1 + c) / 2, -(1 + c), (1 + c) / 2]) / (1 + al), [1, -2 * c / (1 + al), (1 - al) / (1 + al)], x)
+
+
 def szum_kolorowy(n, rodzaj, rng):
-    """Szum biały (równa moc w całym paśmie), różowy (moc ~ 1/f) albo brązowy (moc ~ 1/f²)."""
+    """Szum biały (równa moc w całym paśmie), różowy (moc ~ 1/f) albo brązowy (moc ~ 1/f²), powyżej 80 Hz."""
     w = rng.standard_normal(n)
     if rodzaj == "bialy":
-        return w.astype(np.float32)
+        y = gornoprzepustowy(w)
+        return (y / (y.std() + 1e-12)).astype(np.float32)
     X = np.fft.rfft(w)
     f = np.fft.rfftfreq(n)
     f[0] = f[1]
     X = X / (np.sqrt(f) if rodzaj == "rozowy" else f)
-    y = np.fft.irfft(X, n)
+    # Bez filtra większość mocy leżałaby poniżej 80 Hz, gdzie mowy nie ma, i SNR byłby zawyżony.
+    y = gornoprzepustowy(np.fft.irfft(X, n))
     return (y / (y.std() + 1e-12)).astype(np.float32)
 
 
-def babble(glosy, n, rng, k=6):
+def babble(glosy, n, rng, k=6, wyklucz=None):
     """Gwar: suma k losowych nagrań z tablicy glosy (liczba_nagrań, próbki), każde o tej samej głośności."""
-    g = glosy[rng.choice(len(glosy), k, replace=False), :n]
+    wyb = rng.choice(len(glosy), k, replace=False)
+    # wyklucz = wiersz glosy będący samym zaszumianym nagraniem. Losowanie jak wcześniej, podmiana tylko
+    # przy kolizji - dla pozostałych nagrań szum jest identyczny jak w starszych przebiegach.
+    if wyklucz is not None and wyklucz in wyb:
+        wolne = np.setdiff1d(np.arange(len(glosy)), np.append(wyb, wyklucz))
+        wyb[wyb == wyklucz] = rng.choice(wolne)
+    g = glosy[wyb, :n]
     g = g / (g.std(1, keepdims=True) + 1e-6)
     return g.sum(0)
 
@@ -79,10 +95,10 @@ def dodaj_szum(mowa, szum, snr_db, region=None):
     return y.astype(np.float32)
 
 
-def zaszum(audio, rodzaj, snr_db, rng, granice=None, glosy=None, glosy_babble=6):
+def zaszum(audio, rodzaj, snr_db, rng, granice=None, glosy=None, glosy_babble=6, wyklucz=None):
     """Dźwięk z dodanym szumem danego rodzaju przy zadanym SNR. Dla babble trzeba podać glosy."""
     if rodzaj == "babble":
-        szum = babble(glosy, len(audio), rng, glosy_babble)
+        szum = babble(glosy, len(audio), rng, glosy_babble, wyklucz)
     else:
         szum = szum_kolorowy(len(audio), rodzaj, rng)
     return dodaj_szum(audio, szum, snr_db, region_mowy(audio, granice))
