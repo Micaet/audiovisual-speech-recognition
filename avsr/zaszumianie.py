@@ -9,7 +9,7 @@ SNR jest liczony na fragmencie ze słowem (granice z pliku .npz), a nie na cały
 bo cisza przed i po słowie zaniżałaby moc mowy.
 
 Użycie:
-    import zaszumianie as zs
+    from avsr import zaszumianie as zs
     rng = np.random.default_rng(zs.ziarno("ABOUT_00001", "babble", 0))   # ten sam szum przy każdym wywołaniu
     y = zs.zaszum(audio, "babble", 0, rng, granice=(poczatek_slowa, koniec_slowa), glosy=glosy)
 """
@@ -48,7 +48,7 @@ def region_mowy(audio, granice=None):
 
 
 def gornoprzepustowy(x, f0=80.0):
-    """Ten sam filtr 80 Hz, przez który przechodzi mowa w przetworz_*.py."""
+    """Ten sam filtr 80 Hz, przez który przechodzi mowa w avsr/dane/*.py."""
     w0 = 2 * np.pi * f0 / SR
     al, c = np.sin(w0) / (2 * 0.707), np.cos(w0)
     return lfilter(np.array([(1 + c) / 2, -(1 + c), (1 + c) / 2]) / (1 + al), [1, -2 * c / (1 + al), (1 - al) / (1 + al)], x)

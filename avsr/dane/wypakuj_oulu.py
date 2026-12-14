@@ -3,7 +3,7 @@ Wypakowuje z zaszyfrowanego zipa tylko małe pliki AVI pojedynczych wypowiedzi
 (wideo + dźwięk).
 
 Użycie:
-    python wypakuj_oulu.py --dane FOLDER_Z_ZIPEM --out oulu
+    python avsr/dane/wypakuj_oulu.py --dane FOLDER_Z_ZIPEM --out oulu
 Wynik: oulu\\avi\\P004\\Hello1.avi. Pliki, które już istnieją, są pomijane.
 """
 import argparse

@@ -1,5 +1,5 @@
 """
-Funkcje wspólne dla przetworz_lrw.py, przetworz_modality.py i przetworz_oulu.py.
+Funkcje wspólne dla lrw.py, modality.py i oulu.py.
 
 """
 import json

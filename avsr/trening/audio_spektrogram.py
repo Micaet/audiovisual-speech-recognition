@@ -11,10 +11,10 @@ Ustawienia są w bloku USTAWIENIA poniżej. Wyniki trafiają do wyniki\\<NAZWA>\
           najczestsze_pomylki.csv, macierz_pomylek.png, czulosc_slow.png, pewnosc.png
       w szumie: wyniki_szum.csv (dokładność, top-5, WER, strata dla każdego rodzaju szumu i SNR), wykres_snr.png
       słowo poza środkiem klipu: wyniki_przesuniecia.csv, wykres_przesuniecia.png
-Szum: biały albo "babble" (suma kilku innych nagrań z tej samej części LRW), dodawany przez zaszumianie.py
+Szum: biały albo "babble" (suma kilku innych nagrań z tej samej części LRW), dodawany przez avsr/zaszumianie.py
 tak, żeby SNR na fragmencie ze słowem był równy zadanemu. W teście szum zależy tylko od nagrania,
 rodzaju i SNR, więc każdy model dostaje identycznie zaszumione nagrania.
-Wymagania: torch z CUDA, numpy, matplotlib; zaszumianie.py i trening_wspolne.py w tym samym folderze.
+Wymagania: torch z CUDA, numpy, matplotlib.
 """
 import sys
 from pathlib import Path
@@ -23,9 +23,9 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
-import trening_wspolne as tw  # noqa: E402
+from avsr.trening import wspolne as tw  # noqa: E402
 
 # ======================= USTAWIENIA =======================
 NAZWA = "audio_100_v3"

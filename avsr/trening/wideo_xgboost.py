@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
-import trening_wspolne as tw
+from avsr.trening import wspolne as tw
 
 plt = tw.plt
 

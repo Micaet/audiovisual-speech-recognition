@@ -5,9 +5,9 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
-import trening_wspolne as tw
+from avsr.trening import wspolne as tw
 
 NAZWA = "audio_resnet1d_100_v3"
 EPOKI = 30

@@ -7,12 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
 # ffmpeg z conda-forge leży w <środowisko>\Library\bin, które nie jest w PATH, gdy python.exe uruchamia się bez aktywacji środowiska.
 os.environ["PATH"] = str(Path(sys.prefix) / "Library" / "bin") + os.pathsep + os.environ.get("PATH", "")
-import common_functions as cf
-import zaszumianie as zs
+from avsr.dane import wspolne as cf
+from avsr import zaszumianie as zs
 
 FORMATY = (".mp4", ".avi", ".mkv", ".mov")
 T_KLIPU = 29
@@ -23,12 +23,12 @@ PLIK_GLOSOW = TU / "glosy_babble.npy"
 
 MODELE = {
     "audio": {
-        "log-mel + CNN": ("trening_audio", "ModelAudio", "audio_100_v3"),
-        "1D ResNet + BiGRU": ("trening_audio_resnet1d", "ModelAudioResNet1d", "audio_resnet1d_100_v3"),
+        "log-mel + CNN": ("avsr.trening.audio_spektrogram", "ModelAudio", "audio_100_v3"),
+        "1D ResNet + BiGRU": ("avsr.trening.audio_resnet1d", "ModelAudioResNet1d", "audio_resnet1d_100_v3"),
     },
     "wideo": {
-        "3D conv + ResNet-18 + BiGRU": ("trening_wideo_v3", "ModelWideo", "wideo_100_v3"),
-        "punkty ust + XGBoost": ("model_wideo2", None, "punkty_xgb_100_v3"),
+        "3D conv + ResNet-18 + BiGRU": ("avsr.trening.wideo_v3", "ModelWideo", "wideo_100_v3"),
+        "punkty ust + XGBoost": ("avsr.trening.wideo_xgboost", None, "punkty_xgb_100_v3"),
     },
 }
 

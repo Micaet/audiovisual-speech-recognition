@@ -8,10 +8,10 @@ import torch
 import torch.nn as nn
 import torchvision
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
-import trening_wspolne as tw
-import trening_wideo_v3 as tv
+from avsr.trening import wspolne as tw
+from avsr.trening import wideo_v3 as tv
 
 # ======================= USTAWIENIA =======================
 NAZWA = "wideo_transformer_100"

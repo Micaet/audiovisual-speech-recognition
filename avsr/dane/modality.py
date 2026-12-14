@@ -5,7 +5,7 @@ Dla każdego ZIP-a :
   - granice słów z pliku .lab (czas w jednostkach 100 ns) + margines 0,6 s z każdej strony,
   - dźwięk prosto z ZIP-a: mikrofon AUD1 (50 cm od mówcy) i mikrofon laptopa, filtr 80 Hz, mono 16 kHz,
   - wideo kamery STRL prosto z ZIP-a (bez rozpakowywania 3,5 GB), dekodowane OD POCZĄTKU, bo w tych
-    plikach nie da się przewijać; 100 -> 25 kl./s, 1080x1920 -> 540x960, wycinek ust 96x96 (common_functions),
+    plikach nie da się przewijać; 100 -> 25 kl./s, 1080x1920 -> 540x960, wycinek ust 96x96 (dane/wspolne.py),
   - zapis modality_npz\\SPEAKER14\\SPEAKER14_C1_017_OPEN.npz: video (T,96,96) uint8, audio (T*640,) float32,
     audio_lapt (T*640,) float32, usta_pkt (T,40,2), wykryto (T,), slowo, mowca, sesja, warunki, zbior,
     poczatek_slowa / koniec_slowa (w klatkach od początku klipu), meta (json),
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import common_functions as cf  
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from avsr.dane import wspolne as cf  
 
 W, H = 540, 960                 
 KAMERA, MIKROFON = "STRL", "AUD1"

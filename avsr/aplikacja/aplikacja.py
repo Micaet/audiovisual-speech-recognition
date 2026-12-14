@@ -12,9 +12,9 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFileDialo
                                QHBoxLayout, QLabel, QMainWindow, QMessageBox, QProgressBar, QPushButton,
                                QRadioButton, QSizePolicy, QSlider, QVBoxLayout, QWidget)
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
-import rozpoznawanie as rz
+from avsr.aplikacja import rozpoznawanie as rz
 
 try:
     import sounddevice as sd

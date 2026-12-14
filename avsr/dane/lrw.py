@@ -3,7 +3,7 @@ Przetwarza LRW na pliki .npz
 w tym samym formacie co MODALITY i Oulu.
 
 Dla każdego klipu:
-  - wideo 29 klatek 256x256, 25 kl./s (OpenCV) -> wycinek ust 96x96 (common_functions),
+  - wideo 29 klatek 256x256, 25 kl./s (OpenCV) -> wycinek ust 96x96 (dane/wspolne.py),
   - dźwięk PyAV -> mono 16 kHz, filtr górnoprzepustowy 80 Hz, int16,
   - granice słowa z pola "Duration" w .txt (słowo jest w środku klipu),
   - zapis lrw_npz\\ABOUT\\train\\ABOUT_00001.npz: video (29,96,96) uint8, audio (18560,) int16,
@@ -22,8 +22,8 @@ import cv2
 import numpy as np
 from scipy.signal import lfilter
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import common_functions as cf 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from avsr.dane import wspolne as cf 
 
 CZESCI = {"train": "trening", "val": "walidacja", "test": "test"}
 

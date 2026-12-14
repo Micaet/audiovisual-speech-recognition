@@ -13,7 +13,7 @@ import matplotlib.ticker
 import numpy as np
 import torch
 
-import zaszumianie as zs
+from avsr import zaszumianie as zs
 
 SPF = zs.SR // zs.FPS
 

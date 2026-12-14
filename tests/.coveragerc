@@ -1,0 +1,6 @@
+[run]
+source = avsr
+[report]
+exclude_also =
+    def main\(
+    if __name__ == .__main__.:

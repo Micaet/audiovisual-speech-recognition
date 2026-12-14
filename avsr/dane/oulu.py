@@ -3,7 +3,7 @@ Przetwarza OuluVS na pliki .npz.
 
 Dla każdego klipu:
   - wideo: ffmpeg usuwa przeplot (yadif) i poprawia proporcje pikseli PAL (720 -> 768 px), 25 kl./s,
-    potem wycinek ust 96x96 (common_functions),
+    potem wycinek ust 96x96 (dane/wspolne.py),
   - dźwięk: ffmpeg -> mono 16 kHz, filtr górnoprzepustowy 80 Hz, int16,
   - klip obejmuje całą frazę: poczatek_slowa = 0, koniec_slowa = liczba klatek,
   - zapis oulu_npz\\Excuse\\P004_Excuse1.npz: video (T,96,96) uint8, audio (T*640,) int16, usta_pkt (T,40,2),
@@ -20,8 +20,8 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import common_functions as cf  
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from avsr.dane import wspolne as cf  
 
 W, H = 768, 576                     
 FRAZY = { 

@@ -9,7 +9,7 @@ Ustawienia są w bloku USTAWIENIA poniżej. Wyniki trafiają do wyniki\\<NAZWA>\
   - po treningu test najlepszego modelu na części test:
       podsumowanie.txt / .json, wyniki_slow.csv (czułość, precyzja, F1 dla każdego słowa),
       najczestsze_pomylki.csv, macierz_pomylek.png, czulosc_slow.png, pewnosc.png
-Wymagania: torch i torchvision z CUDA, numpy, matplotlib; trening_wspolne.py w tym samym folderze.
+Wymagania: torch i torchvision z CUDA, numpy, matplotlib.
 """
 import sys
 from pathlib import Path
@@ -19,10 +19,10 @@ import torch
 import torch.nn as nn
 import torchvision
 
-TU = Path(__file__).resolve().parent
+TU = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TU))
-import trening_wspolne as tw
-import zaszumianie as zs
+from avsr.trening import wspolne as tw
+from avsr import zaszumianie as zs
 
 # ======================= USTAWIENIA =======================
 NAZWA = "wideo_100_v3"
