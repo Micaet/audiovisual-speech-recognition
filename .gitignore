@@ -19,6 +19,7 @@ podglad_szumu/
 *.pt
 *.pth
 predykcje_test.npz
+predykcje_analizy.npz
 model.json
 
 # Python
@@ -39,3 +40,6 @@ desktop.ini
 
 # Pliki robocze
 tmp/
+
+# Głosy do gwaru w aplikacji (nagrania LRW)
+glosy_babble.npy

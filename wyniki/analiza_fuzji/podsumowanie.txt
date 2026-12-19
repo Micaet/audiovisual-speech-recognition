@@ -1,0 +1,22 @@
+Analiza fuzji | NVIDIA GeForce RTX 3060 Ti | nagrań testowych: 5000 | warunków: 22
+
+fuzja_bramkowana_resnet1d_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.02 pp
+    czysty 99.3% | babble_-5dB 91.7% | babble_-10dB 90.3% | babble_-15dB 89.9%
+fuzja_bramkowana_spektrogram_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.00 pp
+    czysty 99.6% | babble_-5dB 92.8% | babble_-10dB 89.7% | babble_-15dB 88.8%
+fuzja_cross_bramka_resnet1d_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.02 pp
+    czysty 99.5% | babble_-5dB 91.9% | babble_-10dB 89.8% | babble_-15dB 89.3%
+fuzja_cross_bramka_spektrogram_transformer_100 | maks. różnica z porownanie_warunkow.csv: 0.04 pp
+    czysty 99.4% | babble_-5dB 88.6% | babble_-10dB 84.5% | babble_-15dB 83.1%
+fuzja_cross_bramka_spektrogram_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.02 pp
+    czysty 99.6% | babble_-5dB 92.0% | babble_-10dB 90.0% | babble_-15dB 89.6%
+fuzja_cross_resnet1d_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.00 pp
+    czysty 99.5% | babble_-5dB 91.7% | babble_-10dB 88.5% | babble_-15dB 87.7%
+fuzja_cross_spektrogram_transformer_100 | maks. różnica z porownanie_warunkow.csv: 0.04 pp
+    czysty 99.3% | babble_-5dB 88.1% | babble_-10dB 80.8% | babble_-15dB 79.0%
+fuzja_cross_spektrogram_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.00 pp
+    czysty 99.5% | babble_-5dB 91.9% | babble_-10dB 87.9% | babble_-15dB 87.3%
+fuzja_konkatenacja_resnet1d_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.02 pp
+    czysty 99.5% | babble_-5dB 92.1% | babble_-10dB 89.4% | babble_-15dB 88.8%
+fuzja_konkatenacja_spektrogram_v3_100 | maks. różnica z porownanie_warunkow.csv: 0.02 pp
+    czysty 99.5% | babble_-5dB 92.0% | babble_-10dB 87.0% | babble_-15dB 85.8%

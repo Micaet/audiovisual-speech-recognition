@@ -2,6 +2,7 @@ import copy
 import csv
 import gc
 import json
+import os
 import random
 import time
 from pathlib import Path
@@ -18,12 +19,17 @@ from avsr import zaszumianie as zs
 SPF = zs.SR // zs.FPS
 
 
-# Dane leżą obok repozytorium (Dane_Czarnecki_Syrkiewicz\lrw_npz), a nie w nim - stąd drugi kandydat.
+# Dane leżą w repozytorium albo obok niego (Dane_Czarnecki_Syrkiewicz\lrw_npz). Inny folder z danymi
+# podaje się w zmiennej środowiskowej AVSR_DANE, bez zmiany kodu.
 def folder_lrw(tu, nazwa):
-    for kandydat in (Path(tu) / nazwa, Path(tu).parent / nazwa):
+    kandydaci = [Path(tu) / nazwa, Path(tu).parent / nazwa]
+    if os.environ.get("AVSR_DANE"):
+        kandydaci.insert(0, Path(os.environ["AVSR_DANE"]) / nazwa)
+    for kandydat in kandydaci:
         if kandydat.exists():
             return kandydat
-    raise SystemExit(f"Nie znaleziono folderu {nazwa} w {Path(tu)} ani w {Path(tu).parent}")
+    raise SystemExit(f"Nie znaleziono folderu {nazwa} w: {', '.join(str(k.parent) for k in kandydaci)}. "
+                     "Folder z danymi można podać w zmiennej środowiskowej AVSR_DANE.")
 
 
 def wczytaj_slowa(lrw, lista):

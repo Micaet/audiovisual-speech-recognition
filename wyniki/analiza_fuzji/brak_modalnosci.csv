@@ -1,0 +1,11 @@
+model,fuzja_pelna,fuzja_bez_wideo,sam_audio,fuzja_bez_audio,sam_wideo
+fuzja_bramkowana_resnet1d_v3_100,0.9934,0.9710,0.9744,0.9072,0.9126
+fuzja_bramkowana_spektrogram_v3_100,0.9962,0.9782,0.9826,0.9090,0.9126
+fuzja_cross_bramka_resnet1d_v3_100,0.9948,0.9708,0.9744,0.9084,0.9126
+fuzja_cross_bramka_spektrogram_transformer_100,0.9936,0.9810,0.9826,0.8596,0.8632
+fuzja_cross_bramka_spektrogram_v3_100,0.9956,0.9768,0.9826,0.9066,0.9126
+fuzja_cross_resnet1d_v3_100,0.9950,0.9742,0.9744,0.9078,0.9126
+fuzja_cross_spektrogram_transformer_100,0.9928,0.9814,0.9826,0.8604,0.8632
+fuzja_cross_spektrogram_v3_100,0.9954,0.9790,0.9826,0.9072,0.9126
+fuzja_konkatenacja_resnet1d_v3_100,0.9954,0.9720,0.9744,0.9104,0.9126
+fuzja_konkatenacja_spektrogram_v3_100,0.9952,0.9812,0.9826,0.9090,0.9126

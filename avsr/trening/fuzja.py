@@ -46,7 +46,7 @@ MAKS_PRZESUNIECIE = 5
 PRZESUNIECIA_TEST = [-6, -4, -2, -1, 1, 2, 4, 6]
 ZIARNO = 1664
 WZNOW = False
-LRW = r"D:\programy_studia\Inżynier\Dane\lrw_npz"
+LRW = "lrw_npz"
 LISTA_SLOW = "slowa_100.txt"
 # ==========================================================
 

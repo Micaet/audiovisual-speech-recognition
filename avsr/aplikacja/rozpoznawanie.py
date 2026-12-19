@@ -1,4 +1,5 @@
 import importlib
+import json
 import os
 import sys
 import time
@@ -28,9 +29,37 @@ MODELE = {
     },
     "wideo": {
         "3D conv + ResNet-18 + BiGRU": ("avsr.trening.wideo_v3", "ModelWideo", "wideo_100_v3"),
+        "ResNet-18 + Transformer": ("avsr.trening.wideo_transformer", "ModelWideoTransformer", "wideo_transformer_100"),
         "punkty ust + XGBoost": ("avsr.trening.wideo_xgboost", None, "punkty_xgb_100_v3"),
     },
 }
+NAZWY_FUZJI = {("bramkowana", False): "bramkowana", ("konkatenacja", False): "konkatenacja",
+               ("cross", True): "cross-attention z bramką", ("cross", False): "cross-attention"}
+KROTKIE_NAZWY = {"audio_100_v3": "log-mel CNN", "audio_resnet1d_100_v3": "1D ResNet", "wideo_100_v3": "3D conv + BiGRU",
+                 "wideo_transformer_100": "Transformer"}
+
+
+# Warianty fuzji z wyniki/fuzja_*: nazwa w GUI -> (folder, podsumowanie treningu z rodzajem fuzji i enkoderami).
+def znajdz_fuzje():
+    znalezione = []
+    for f in sorted((TU / "wyniki").glob("fuzja_*")):
+        try:
+            p = json.loads((f / "podsumowanie.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        # Fuzja decyzji nie ma trenowanych wag ani pola "fuzja".
+        if "fuzja" not in p:
+            continue
+        rodzaj = (p["fuzja"], bool(p.get("bramka")))
+        nazwa = (f"{NAZWY_FUZJI.get(rodzaj, p['fuzja'])} (audio: {KROTKIE_NAZWY.get(p['audio'], p['audio'])}, "
+                 f"wideo: {KROTKIE_NAZWY.get(p['wideo'], p['wideo'])})")
+        kolejnosc = list(NAZWY_FUZJI).index(rodzaj) if rodzaj in NAZWY_FUZJI else len(NAZWY_FUZJI)
+        znalezione.append((kolejnosc, nazwa, f.name, p))
+    return {nazwa: (folder, p) for _, nazwa, folder, p in sorted(znalezione)}
+
+
+FUZJE = znajdz_fuzje()
+MODELE["audio-wideo"] = {nazwa: ("avsr.trening.fuzja", "ModelAV", folder) for nazwa, (folder, _) in FUZJE.items()}
 
 
 class BladNagrania(Exception):
@@ -148,8 +177,26 @@ def zaszum(n, nazwa_szumu, snr_db, glosy=None):
     return zs.zaszum(n.audio, rodzaj, snr_db, rng, granice=n.granice, glosy=glosy)
 
 
-def wczytaj_glosy():
-    return np.load(PLIK_GLOSOW) if PLIK_GLOSOW.exists() else None
+def folder_danych(nazwa):
+    kandydaci = [TU / nazwa, TU.parent / nazwa]
+    if os.environ.get("AVSR_DANE"):
+        kandydaci.insert(0, Path(os.environ["AVSR_DANE"]) / nazwa)
+    return next((k for k in kandydaci if k.exists()), None)
+
+
+# Głosy do gwaru: nagrania z części testowej LRW. Plik powstaje przy pierwszym uruchomieniu, jeśli są dane LRW;
+# jest w .gitignore, bo to nagrania ze zbioru, którego nie wolno udostępniać.
+def wczytaj_glosy(ile=200):
+    if not PLIK_GLOSOW.exists():
+        lrw = folder_danych("lrw_npz")
+        pliki = sorted(lrw.glob("*/test/*.npz")) if lrw else []
+        if not pliki:
+            return None
+        wybrane = np.random.default_rng(1664).choice(len(pliki), min(ile, len(pliki)), replace=False)
+        glosy = [np.load(pliki[i])["audio"].astype(np.float32) / 32768.0 for i in sorted(wybrane)]
+        n = min(len(g) for g in glosy)
+        np.save(PLIK_GLOSOW, np.stack([g[:n] for g in glosy]))
+    return np.load(PLIK_GLOSOW)
 
 
 def wejscie_modelu(n, audio):
@@ -166,10 +213,19 @@ def wejscie_modelu(n, audio):
 
 
 def slowa_modelu(folder):
-    for kandydat in (folder / "slowa.txt", TU / "lrw_npz" / "slowa_100.txt", TU.parent / "lrw_npz" / "slowa_100.txt"):
+    lrw = folder_danych("lrw_npz")
+    for kandydat in (folder / "slowa.txt", *([lrw / "slowa_100.txt"] if lrw else [])):
         if kandydat.exists():
             return [l.strip() for l in open(kandydat, encoding="utf-8") if l.strip()]
     return None
+
+
+def trafnosc_testu(folder):
+    try:
+        p = json.loads((TU / "wyniki" / folder / "podsumowanie.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return p.get("test_top1")
 
 
 def plik_wag(folder, klasa):
@@ -206,7 +262,18 @@ class Rozpoznawacz:
             f = TU / "wyniki" / folder
             slowa = slowa_modelu(f)
             m = importlib.import_module(modul)
-            if klasa is None:
+            if modalnosc == "audio-wideo":
+                p = FUZJE[nazwa][1]
+                audio = next(k for k, v in m.ENKODERY_AUDIO.items() if v[1] == p["audio"])
+                wideo = next(k for k, v in m.ENKODERY_WIDEO.items() if v[1] == p["wideo"])
+                fuzja = {"cross": lambda: m.FuzjaCross(len(slowa), bool(p.get("bramka"))),
+                         "bramkowana": lambda: m.FuzjaBramkowana(len(slowa)),
+                         "konkatenacja": lambda: m.FuzjaKonkatenacja(len(slowa))}[p["fuzja"]]()
+                model = m.ModelAV(len(slowa), audio, wideo, fuzja)
+                # Plik wag fuzji zawiera też wagi obu zamrożonych enkoderów.
+                model.load_state_dict(self.torch.load(plik_wag(f, klasa), map_location=self.dev))
+                self.cache[klucz] = (m, model.to(self.dev).eval(), slowa, p["fuzja"])
+            elif klasa is None:
                 import xgboost as xgb
                 model = xgb.XGBClassifier()
                 model.load_model(plik_wag(f, klasa))
@@ -218,13 +285,33 @@ class Rozpoznawacz:
                 self.cache[klucz] = (m, model.to(self.dev).eval(), slowa, None)
         return self.cache[klucz]
 
+    # Wejście modeli wideo (v3 i Transformer uczono na tym samym przygotowaniu klatek co v3).
+    def _wideo(self, wej):
+        tv = importlib.import_module("avsr.trening.wideo_v3")
+        v = (wej["video"].astype(np.float32)[:, 4:92, 4:92] / 255.0 - tv.SREDNIA) / tv.ODCHYLENIE
+        g = tv.maska_slowa(T_KLIPU, *wej["granice"])
+        return (self.torch.from_numpy(v)[None, None].to(self.dev), self.torch.from_numpy(g)[None].to(self.dev))
+
+    # Zwraca (top-k słów z prawdopodobieństwami, słownik, dodatki). Dodatki ma tylko fuzja: osobne wyniki
+    # dźwięku i obrazu, a dla fuzji bramkowanej także udział modalności (obraz, dźwięk).
     def rozpoznaj(self, modalnosc, nazwa, wej, k=5):
         m, model, slowa, pca = self._model(modalnosc, nazwa)
         torch = self.torch
-        if modalnosc == "wideo" and "video" not in wej:
+        if modalnosc in ("wideo", "audio-wideo") and "video" not in wej:
             raise BladNagrania("W nagraniu nie wykryto twarzy - rozpoznanie z obrazu jest niemożliwe.\n"
                                "Wybierz model audio.")
-        if pca is not None:
+        dodatki = {}
+        if modalnosc == "audio-wideo":
+            with torch.no_grad():
+                out = model(torch.from_numpy(wej["audio"])[None].to(self.dev), *self._wideo(wej))
+            p = out.float().softmax(1)[0].cpu().numpy()
+            for n in ("audio", "wideo"):
+                q = model.zapis[n].float().softmax(1)[0].cpu().numpy()
+                dodatki[n] = (slowa[int(q.argmax())], float(q.max()))
+            bramka = getattr(model.fuzja, "zapis", {}).get("bramka")
+            if pca == "bramkowana" and bramka is not None:
+                dodatki["udzial"] = tuple(float(x) for x in bramka[0].cpu())
+        elif pca is not None:
             g = np.array([wej["granice"]], np.float32)
             p = model.predict_proba(m.cechy(wej["usta_pkt"][None], g, pca))[0]
         else:
@@ -233,10 +320,7 @@ class Rozpoznawacz:
                     x = torch.from_numpy(wej["audio"])[None].to(self.dev)
                     out = model(x)
                 else:
-                    v = wej["video"].astype(np.float32)[:, 4:92, 4:92] / 255.0
-                    v = (v - m.SREDNIA) / m.ODCHYLENIE
-                    g = m.maska_slowa(T_KLIPU, *wej["granice"])
-                    out = model(torch.from_numpy(v)[None, None].to(self.dev), torch.from_numpy(g)[None].to(self.dev))
+                    out = model(*self._wideo(wej))
                 p = out.float().softmax(1)[0].cpu().numpy()
         top = np.argsort(-p)[:k]
-        return [(slowa[i], float(p[i])) for i in top], slowa
+        return [(slowa[i], float(p[i])) for i in top], slowa, dodatki

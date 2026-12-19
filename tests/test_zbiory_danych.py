@@ -21,7 +21,8 @@ def test_lista_slow_z_pliku_i_z_folderow(lrw):
     assert tw.wczytaj_slowa(lrw, None) == SLOWA
 
 
-def test_brak_folderu_danych_czytelny_blad(tmp_path):
+def test_brak_folderu_danych_czytelny_blad(tmp_path, monkeypatch):
+    monkeypatch.delenv("AVSR_DANE", raising=False)
     with pytest.raises(SystemExit, match="Nie znaleziono"):
         tw.folder_lrw(tmp_path, "lrw_npz")
 

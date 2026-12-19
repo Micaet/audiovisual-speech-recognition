@@ -23,7 +23,8 @@ audiovisual-speech-recognition/
 │   │   ├── wideo_transformer.py  wideo: ResNet-18 + Transformer
 │   │   ├── wideo_xgboost.py      wideo: punkty konturu ust + XGBoost
 │   │   ├── fuzja.py              fuzja trenowana: cross-attention, bramkowana, konkatenacja
-│   │   └── fuzja_decyzji.py      fuzja decyzji bez treningu: suma, iloczyn, wagi z entropii
+│   │   ├── fuzja_decyzji.py      fuzja decyzji bez treningu: suma, iloczyn, wagi z entropii
+│   │   └── analiza_fuzji.py      analiza fuzji: szum do -15 dB, udział obrazu, brak modalności, McNemar
 │   └── aplikacja/                aplikacja okienkowa (PySide6)
 │       ├── aplikacja.py          okno: nagranie, szum, rozpoznane słowo
 │       └── rozpoznawanie.py      wczytywanie modeli i rozpoznawanie
@@ -33,8 +34,8 @@ audiovisual-speech-recognition/
 ```
 
 Dane (`lrw_npz/`, `modality_npz/`, `oulu_npz/`) nie są w repozytorium - licencje zbiorów zabraniają ich
-udostępniania. Skrypty szukają ich w katalogu repozytorium albo obok niego; inną lokalizację podaje się
-pełną ścieżką w ustawieniu `LRW` na początku skryptu.
+udostępniania. Skrypty szukają ich w katalogu repozytorium albo obok niego. Dane w innym miejscu wskazuje
+zmienna środowiskowa `AVSR_DANE` z folderem, w którym leży `lrw_npz` (np. `set AVSR_DANE=D:\Dane`).
 
 ## Środowisko
 
@@ -55,6 +56,7 @@ Wszystkie polecenia z katalogu repozytorium. Ustawienia każdego skryptu są w b
 | Fuzja: przebiegi z listy `PRZEBIEGI` (gotowe są pomijane) | `python avsr/trening/fuzja.py` |
 | Fuzja: jeden przebieg | `python avsr/trening/fuzja.py bramkowana False resnet1d transformer` |
 | Fuzja decyzji (po fuzja.py) | `python avsr/trening/fuzja_decyzji.py` |
+| Analiza fuzji (po fuzja.py, wyniki w `wyniki/analiza_fuzji`) | `python avsr/trening/analiza_fuzji.py` |
 | Aplikacja | `python avsr/aplikacja/aplikacja.py` |
 | Testy | `python -m pytest tests` |
 
@@ -62,6 +64,14 @@ Każdy trening zapisuje wyniki w `wyniki/<nazwa>/`: historię i wykres nauki, wa
 podsumowanie testu oraz raporty dla słów, szumu i przesunięć słowa. Fuzja wczytuje wagi modeli audio
 i wideo z ich folderów w `wyniki/`.
 
+Aplikacja rozpoznaje słowo z wczytanego nagrania modelem audio, wideo albo fuzją (audio-wideo). Korzysta z wag
+w `wyniki/<nazwa>/model_najlepszy.pt` (XGBoost: `model.json` i `pca.npz`). Wag nie ma w repozytorium - trzeba
+je wytrenować albo skopiować; warianty bez wag są wyszarzone. Plik wag fuzji zawiera też wagi obu enkoderów.
+Szum babble korzysta z pliku `glosy_babble.npy`, który aplikacja tworzy przy pierwszym uruchomieniu z części
+testowej `lrw_npz` (bez danych LRW ten szum jest niedostępny). Nagranie można też przeciągnąć na okno
+(albo Ctrl+O). Motyw ciemny lub jasny przełącza przycisk w pasku stanu (albo Ctrl+T); wybór zostaje
+w `%APPDATA%\AVSR\aplikacja.ini`.
+
 Testy działają na sztucznie generowanych danych, bez LRW i bez karty graficznej
-(`pip install pytest hypothesis pytest-cov`; pokrycie kodu:
+(pakiety testów są w `environment.yml`; pokrycie kodu:
 `python -m pytest tests --cov --cov-branch --cov-config=tests/.coveragerc`).
