@@ -75,7 +75,7 @@ class LogMel(nn.Module):
     def forward(self, x):                                        # (B, N)
         with torch.autocast(x.device.type, enabled=False):
             S = torch.stft(x.float(), self.n_fft, self.krok, self.okno, self.hann, return_complex=True)
-            mel = torch.log(self.filtry @ S.abs() ** 2 + 1e-6)   # (B, 80, ramki)
+            mel = torch.log(self.filtry @ S.abs() ** 2 + 1e-6)   
             sr = mel.mean((1, 2), keepdim=True)
             od = mel.std((1, 2), keepdim=True)
         return (mel - sr) / (od + 1e-5)
